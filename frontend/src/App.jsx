@@ -197,21 +197,6 @@ function App() {
               </div>
             </div>
 
-            <div className="floating-chip chip-top">
-              <span>🌿</span>
-              <div>
-                <strong>Zero-stress transit</strong>
-                <small>Acclimated to local climate</small>
-              </div>
-            </div>
-
-            <div className="floating-chip chip-bottom">
-              <span>📍</span>
-              <div>
-                <strong>Same-day pickup</strong>
-                <small>Directly from nearby gardens</small>
-              </div>
-            </div>
           </div>
         </div>
       </section>
