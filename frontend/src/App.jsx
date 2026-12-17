@@ -8,6 +8,7 @@ import { Navbar } from './components/Navbar';
 import { PlantIllustration } from './components/PlantIllustration';
 import { PlantModal } from './components/PlantModal';
 import { CartDrawer } from './components/CartDrawer';
+import { SellerOnboardingModal } from './components/SellerOnboardingModal';
 import './App.css';
 
 function App() {
@@ -20,6 +21,7 @@ function App() {
   const [cart, setCart] = useState([]);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [showSellerModal, setShowSellerModal] = useState(false);
+  const [sellers, setSellers] = useState(FEATURED_SELLERS);
   const [toast, setToast] = useState('');
   const toastTimerRef = useRef(null);
 
@@ -107,7 +109,31 @@ function App() {
     document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  const activeSeller = FEATURED_SELLERS.find((s) => s.id === selectedSellerId);
+  const activeSeller = sellers.find((s) => s.id === selectedSellerId);
+
+  const handleSellerRegistered = (createdUser) => {
+    setShowSellerModal(false);
+    const profile = createdUser?.seller_profile;
+    if (profile) {
+      setSellers((prev) => [
+        {
+          id: profile.id,
+          store_name: profile.store_name,
+          city: profile.city,
+          area: profile.address,
+          bio: profile.bio || 'New neighbourhood plant grower on Plant Neighbour.',
+          is_verified: profile.is_verified,
+          rating: 5.0,
+          plant_count: 0,
+          accent: '#D8F3DC',
+        },
+        ...prev,
+      ]);
+      showToast(`Welcome, ${profile.store_name}! Your seller store is now registered.`);
+    } else {
+      showToast('Seller account registered successfully!');
+    }
+  };
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
   const spotlightPlant = PLANTS[0];
 
@@ -196,6 +222,7 @@ function App() {
                 </div>
               </div>
             </div>
+
 
           </div>
         </div>
@@ -346,7 +373,7 @@ function App() {
           </div>
 
           <div className="grower-grid">
-            {FEATURED_SELLERS.map((seller) => (
+            {sellers.map((seller) => (
               <div key={seller.id} className="grower-card">
                 <div className="grower-top">
                   <div className="grower-avatar" style={{ backgroundColor: seller.accent }}>
@@ -475,47 +502,11 @@ function App() {
         onCheckout={handleCheckout}
       />
 
-      {showSellerModal && (
-        <div
-          className="modal-backdrop"
-          onClick={() => setShowSellerModal(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Become a Seller"
-        >
-          <div className="seller-modal" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => setShowSellerModal(false)}
-              aria-label="Close modal"
-            >
-              ✕
-            </button>
-            <span className="section-kicker">Seller Onboarding</span>
-            <h2>Start Your Neighbourhood Nursery</h2>
-            <p className="seller-modal-copy">
-              Plant Neighbour supports dedicated <strong>Seller Profiles</strong> with store
-              names, city &amp; map coordinates, verified badges, and inventory management.
-            </p>
-            <ul className="seller-perks">
-              <li>List Indoor, Outdoor, Succulent, Flowering &amp; Medicinal plants</li>
-              <li>Manage stock quantities and availability in real time</li>
-              <li>Receive verified ratings &amp; reviews from local buyers</li>
-            </ul>
-            <button
-              type="button"
-              className="btn-primary full-width"
-              onClick={() => {
-                setShowSellerModal(false);
-                showToast('Seller registration will connect to /api/accounts/ once endpoints are added.');
-              }}
-            >
-              Got it — Continue Exploring
-            </button>
-          </div>
-        </div>
-      )}
+      <SellerOnboardingModal
+        isOpen={showSellerModal}
+        onClose={() => setShowSellerModal(false)}
+        onSuccess={handleSellerRegistered}
+      />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
