@@ -153,7 +153,6 @@ function App() {
       <section className="hero-section">
         <div className="container hero-grid">
           <div className="hero-copy">
-            <span className="eyebrow">Hyperlocal Plant Marketplace</span>
             <h1>
               Bring home plants grown by your <em>neighbours</em>.
             </h1>
