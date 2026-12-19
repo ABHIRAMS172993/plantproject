@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   FEATURED_SELLERS,
   PLANTS,
@@ -30,6 +30,18 @@ function App() {
     window.clearTimeout(toastTimerRef.current);
     toastTimerRef.current = window.setTimeout(() => setToast(''), 2800);
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedPlant(null);
+        setIsCartOpen(false);
+        setShowSellerModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const filteredPlants = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -64,9 +76,15 @@ function App() {
   }, [searchQuery, selectedCity, activeCategory, sortBy, selectedSellerId]);
 
   const handleAddToCart = (plant) => {
+    const existing = cart.find((item) => item.id === plant.id);
+    if (existing && existing.quantity >= plant.stock_quantity) {
+      showToast(`Only ${plant.stock_quantity} left in stock for ${plant.name}`);
+      return;
+    }
+
     setCart((prev) => {
-      const existing = prev.find((item) => item.id === plant.id);
-      if (existing) {
+      const found = prev.find((item) => item.id === plant.id);
+      if (found) {
         return prev.map((item) =>
           item.id === plant.id
             ? { ...item, quantity: Math.min(item.quantity + 1, plant.stock_quantity) }
@@ -286,9 +304,15 @@ function App() {
 
           {filteredPlants.length === 0 ? (
             <div className="empty-state">
-              <h3>No plants matched your filters</h3>
+              <h3>
+                {activeSeller
+                  ? `${activeSeller.store_name} hasn't listed any plants yet`
+                  : 'No plants matched your filters'}
+              </h3>
               <p>
-                Try clearing your search query or switching back to All Cities &amp; All Plants.
+                {activeSeller
+                  ? 'Check back soon or explore plants from other neighbourhood growers.'
+                  : 'Try clearing your search query or switching back to All Cities & All Plants.'}
               </p>
               <button
                 type="button"
@@ -321,7 +345,13 @@ function App() {
 
                   <div className="plant-card-body">
                     <div className="card-title-row">
-                      <h3 onClick={() => setSelectedPlant(plant)}>{plant.name}</h3>
+                      <button
+                        type="button"
+                        className="card-title-btn"
+                        onClick={() => setSelectedPlant(plant)}
+                      >
+                        <h3>{plant.name}</h3>
+                      </button>
                       <span className="card-rating">★ {plant.rating.toFixed(1)}</span>
                     </div>
                     <p className="scientific-name">{plant.scientific_name}</p>

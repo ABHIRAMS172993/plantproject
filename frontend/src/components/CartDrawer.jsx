@@ -53,6 +53,7 @@ export function CartDrawer({
                         <button
                           type="button"
                           onClick={() => onUpdateQty(item.id, item.quantity + 1)}
+                          disabled={item.quantity >= item.stock_quantity}
                           aria-label="Increase quantity"
                         >
                           +
